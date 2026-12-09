@@ -39,6 +39,7 @@ log = logging.getLogger(__name__)
 USER_AGENT = f"Mozilla/5.0 (compatible; TDM/{__version__})"
 UNFINISHED = ("queued", "connecting", "downloading", "finishing", "paused", "error", "link_expired")
 STARTABLE_IN_QUEUE = ("queued", "paused", "error")
+ENDED = ("paused", "complete", "error", "link_expired")
 
 Listener = Callable[[str, dict], None]
 
@@ -236,8 +237,10 @@ class DownloadManager:
     # ------------------------------------------------------------ start/stop
     def start(self, download_id: int) -> None:
         item = self.items.get(download_id)
-        if not item or download_id in self.tasks or item["status"] == "complete":
+        if not item or self.is_running(download_id) or item["status"] == "complete":
             return
+        # A download still winding down from a pause is queued again; _pump starts it
+        # once its old task has finished.
         self.held.discard(download_id)
         if download_id not in self.wanted:
             self.wanted.append(download_id)
@@ -261,7 +264,12 @@ class DownloadManager:
             self.stop(download_id)
 
     def is_running(self, download_id: int) -> bool:
-        return download_id in self.tasks
+        """True while the download is active. A paused or finished download may still hold its
+        task for a moment while it winds down; that no longer counts as running."""
+        if download_id not in self.tasks:
+            return False
+        d = self.downloads.get(download_id)
+        return d is None or d.status not in ENDED
 
     def _pump(self) -> None:
         if self._closing:
@@ -273,9 +281,13 @@ class DownloadManager:
         for qid in list(self.running_queues):
             self._fill_queue(qid)
         max_active = max(1, int(self.settings.get("max_active")))
-        while self.wanted and len(self.tasks) < max_active:
-            download_id = self.wanted.pop(0)
-            if download_id in self.items and download_id not in self.tasks:
+        for download_id in list(self.wanted):
+            if len(self.tasks) >= max_active:
+                break
+            if download_id in self.tasks:
+                continue  # still winding down; started when its old task ends
+            self.wanted.remove(download_id)
+            if download_id in self.items:
                 self._launch(download_id)
         self._check_queues_finished()
 
@@ -581,7 +593,7 @@ class DownloadManager:
             else:
                 row["speed"] = 0.0
                 row["eta"] = None
-            row["running"] = download_id in self.tasks
+            row["running"] = self.is_running(download_id)
             rows.append(row)
         return rows
 
@@ -591,7 +603,7 @@ class DownloadManager:
             return None
         row = dict(item)
         d = self.downloads.get(download_id)
-        row.update(speed=0.0, eta=None, segments=[], connections=[], running=d is not None)
+        row.update(speed=0.0, eta=None, segments=[], connections=[], running=self.is_running(download_id))
         if d is not None:
             row["status"] = "connecting" if d.status == "queued" else d.status
             row["downloaded"] = d.downloaded

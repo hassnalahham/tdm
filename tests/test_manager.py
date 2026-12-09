@@ -84,6 +84,21 @@ async def test_stop_and_resume(mgr, server):
     await wait_for(lambda: mgr.items[i]["status"] == "complete", timeout=30)
 
 
+async def test_resume_while_pause_winds_down(mgr, server):
+    """Pause marks the download paused before its task has ended; the UI must show it as
+    not running, and an immediate Resume must still start it again."""
+    size = 1_000_000
+    i = mgr.add(server.url("wd.bin", size=size, seed=41, rate=100_000))
+    await wait_for(lambda: mgr.live(i)["downloaded"] > 50_000)
+    d = mgr.downloads[i]
+    mgr.stop(i)
+    d._set_status("paused")  # the state the engine reports before its task finishes
+    assert i in mgr.tasks
+    assert not mgr.is_running(i) and mgr.live(i)["running"] is False
+    mgr.start(i)  # clicked Resume inside the gap
+    await wait_for(lambda: mgr.items[i]["status"] == "complete", timeout=30)
+
+
 async def test_queue_runs_in_order_and_finishes(mgr, server):
     ids = [mgr.add(server.url(f"q{n}.bin", size=50_000, seed=50 + n), start=False) for n in range(3)]
     mgr.add_to_queue(ids, MAIN_QUEUE)
