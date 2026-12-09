@@ -1,70 +1,76 @@
-# TDM — Download Manager
+<p align="center">
+  <img src="docs/TDM%20-%20Download%20Manager%20Showcase.png" alt="TDM - Download Manager: the main window with a download in progress" width="100%">
+</p>
 
-TDM is a fast desktop download manager: up to 32 connections per file, pause/resume that survives crashes and reboots, queues with a scheduler, and a browser extension that takes over downloads from Chrome, Edge, Opera, Brave and Firefox.
+<h1 align="center">TDM — Download Manager</h1>
 
-- **Design:** [docs/DESIGN.md](docs/DESIGN.md) — every window and how it behaves
-- **Plan:** [docs/PLAN.md](docs/PLAN.md) — architecture, engine design, phases
+<p align="center">
+  <b>Fast · Simple · Powerful</b><br>
+  A free download manager for Windows that splits every file into parts and downloads them at the same time.
+</p>
+
+<p align="center">
+  <a href="https://github.com/hassnalahham/tdm/releases/latest"><b>⬇ Download the latest version</b></a>
+</p>
 
 ---
 
-## User guide
+## Why TDM?
 
-### Install and run (from source)
+- **⚡ High-speed downloads.** TDM opens up to 32 connections per file and keeps all of them busy until the end, so it gets your connection's full speed even from slow servers.
+- **⏸ Pause and resume anytime.** Stop a download and carry on later, even after closing TDM, a crash or a restart. Nothing already downloaded is lost.
+- **🗂 Organized files.** Downloads are sorted into Compressed, Documents, Music, Programs and Video, each with its own folder.
+- **⏰ Scheduled downloads.** Queues download files one after another. The scheduler can start them at night and shut down the computer when they finish.
+- **🌐 Browser integration.** An extension for Chrome, Edge, Opera, Brave and Firefox sends your downloads to TDM, including ones that need you to be logged in.
+- **🔄 Automatic updates.** New versions download and install themselves.
 
-Requires Python 3.12+.
+## Download and install
 
-```sh
-python -m venv .venv
-.venv\Scripts\activate            # Windows   (source .venv/bin/activate elsewhere)
-pip install -e ".[dev]"
-tdm                                # or: python -m tdm
-```
+1. Go to the [latest release](https://github.com/hassnalahham/tdm/releases/latest) and download **`TDM-Setup-<version>.exe`**.
+2. Run it. Windows may show **"Windows protected your PC"**, because the installer isn't signed yet. Click **More info**, then **Run anyway**.
+3. Choose whether to add a desktop shortcut and to start TDM with Windows, then click **Install**.
 
-Only one TDM runs at a time: starting it again brings the open window to the front.
+TDM runs on Windows 10 and 11. By default it installs for your user only, so it doesn't need administrator rights.
 
-### Downloading
+### Add the browser extension (optional)
 
-- **Add URL** (Ctrl+N) — paste an address (copied links are filled in for you). Tick *Use authorization* for sites that need a login.
-- **Download File Info** — check the name, category and folder, then **Start Download**, or **Download Later** to put it in a queue.
-- **Progress window** — speed, time left and a bar per connection. **Pause** keeps everything downloaded so far; **Resume** carries on, even after restarting the computer.
-- Double-click a finished file to open it, or an unfinished one to see its progress.
-- Copying a link to a file type TDM captures (zip, exe, mp4 …) opens Add URL automatically (Options → General → *Monitor clipboard*).
+The same release page has the extension: **`tdm-chrome.zip`** for Chrome, Edge, Opera and Brave, and **`tdm-firefox.zip`** for Firefox.
 
-### Categories and queues
+- **Chrome / Edge / Opera / Brave:** unzip `tdm-chrome.zip` into a folder you'll keep. Open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, click **Load unpacked** and pick that folder.
+- **Firefox:** open `about:debugging`, click **This Firefox**, then **Load Temporary Add-on**, and pick `manifest.json` inside the unzipped `tdm-firefox.zip`. Firefox removes temporary add-ons when it closes.
 
-- Files are sorted into **Compressed, Documents, Music, Programs, Video** by extension, each with its own folder. Right-click the category tree to add or edit categories.
-- **Queues** download files one after another (or several at a time). Drag downloads from the list onto a queue in the tree.
-- **Scheduler** — start and stop a queue at set times on chosen days, retry failed files, and exit TDM or shut down / sleep / hibernate when the queue finishes (with a 30-second countdown you can cancel).
+The extension works whenever TDM is running.
 
-### Browser integration
+## How to use TDM
 
-1. Build the extension: `python tools/make_icons.py` then `python tools/build_extension.py`.
-2. **Chrome / Edge / Opera / Brave:** open `chrome://extensions`, turn on *Developer mode*, *Load unpacked* → `extension/dist/chrome`. Copy the extension ID it shows.
-3. **Firefox:** `about:debugging` → *This Firefox* → *Load Temporary Add-on* → `extension/dist/firefox/manifest.json`.
-4. Register the native messaging host so the browser can start TDM:
-   ```sh
-   tdm install-host --chrome-id <extension id>
-   ```
-   (The installer does this for you. Without the host, the extension still works while TDM is running, through TDM's local port.)
+### Download a file
 
-Then:
-- Downloads of captured file types go to TDM automatically, with your cookies and referrer, so logged-in downloads work. **Hold Alt** while clicking to let the browser download instead.
-- Right-click a link → **Download with TDM**; right-click a page → **Download all links with TDM**; right-click a video → **Download video with TDM**.
-- A **Download with TDM** button appears above playing videos that have a direct (non-DRM) source.
-- The toolbar popup turns capture on/off, turns it off for the current site, and shows whether TDM is running.
+1. Click **Add URL** (or press **Ctrl+N**) and paste the link. If you copied a download link, TDM notices it and fills it in for you.
+2. Check the file name, category and folder, then click **Start Download**. **Download Later** puts it in a queue instead.
+3. A progress window shows the speed, the time left and what each connection is doing. Use **Pause** and **Resume** whenever you like.
+4. When it finishes, click **Open** or **Open folder**.
 
-If a link expires (the server answers 403/404/410), the download shows **Link expired**: choose **Refresh download address**, click the download link in the browser again, and TDM swaps in the new address and continues.
+With the browser extension installed, just click download links as usual and TDM takes over. **Hold Alt** while clicking to let the browser download it instead. You can also right-click a link and choose **Download with TDM**, or right-click a page and choose **Download all links with TDM**.
 
-### Command line
+### Find your files
 
-```sh
-tdm get <url> [-c 16] [-o folder] [-n name] [-l 500] [-H "Cookie: a=b"] [--sha256 HEX] [--restart]
-tdm add <url>                       # send to the running app
-tdm install-host --chrome-id <id>   # register the browser host
-tdm uninstall-host
-```
+The **Categories** panel on the left filters the list: **Unfinished**, **Finished**, or a type such as **Video**. Double-click a finished download to open it, or an unfinished one to see its progress. **Ctrl+F** searches by name.
 
-`tdm get` shows a progress bar. Press **Ctrl+C** to pause; run the same command again to resume.
+### Queues and the scheduler
+
+Drag downloads onto **Main queue** in the left panel, then click **Start Queue**. Open **Scheduler** to start a queue at a set time on chosen days, retry failed files, and exit TDM or shut down, sleep or hibernate the computer when the queue finishes. You get 30 seconds to cancel.
+
+### Limit the speed
+
+Turn on **Speed limiter** from the tray icon menu, or from the progress window of a single download, when you need bandwidth for something else.
+
+### When a link expires
+
+Some sites give download links that stop working after a while. If that happens, the download shows **Link expired**. Right-click it, choose **Refresh download address**, then click the download link on the website again. TDM picks up the new link and continues from where it stopped.
+
+### Updates
+
+TDM checks for a new version when it starts and every few hours. When one is available, it downloads it in the background and installs it as soon as nothing is downloading. TDM restarts by itself and unfinished downloads carry on. To check now, use **Help → Check for updates**. To turn automatic updates off, go to **Options → Updates**.
 
 ### Keyboard shortcuts
 
@@ -76,24 +82,60 @@ tdm uninstall-host
 | Ctrl+A | Select all | F2 | Move/Rename |
 | Ctrl+F | Find | Alt+Enter | Properties |
 
-### Where things are kept
+### Where your data is kept
 
 | What | Where |
 |---|---|
-| Download list, queues, settings | `%APPDATA%\TDM\tdm.db` (SQLite) |
-| Logs and crash logs | `%APPDATA%\TDM\logs\` |
-| Partial downloads | `<file>.tdmpart` + `<file>.tdm` (resume state) next to the file, or in the temporary folder from Options |
-| Passwords (site logins, proxy) | The system keyring |
+| Download list, queues, settings | `%APPDATA%\TDM\tdm.db` |
+| Logs and crash reports | `%APPDATA%\TDM\logs\` |
+| Unfinished downloads | `<file>.tdmpart` and `<file>.tdm` next to the file, or in the temporary folder set in Options |
+| Saved passwords (site logins, proxy) | Windows Credential Manager |
 
-### Updates
+## Questions
 
-The installed app checks GitHub Releases for a newer version about 20 seconds after it starts, and again every 6 hours. When it finds one, it downloads the installer in the background and checks its SHA-256. Once no download is running, TDM quits, installs the update silently and starts again; unfinished downloads resume. **Help > Check for updates** checks right away and asks before installing. **Options > Updates** can turn off the automatic check or the automatic install, change the repository, and hold an access token (only needed when the repository is private; it is kept in Windows Credential Manager). A copy run from source never installs updates; it only reports that one is available.
+**Is it free?** Yes, completely.
 
-On macOS the data folder is `~/Library/Application Support/TDM`, on Linux `~/.local/share/tdm`. Set `TDM_HOME` to use another folder.
+**Why isn't TDM faster than my connection?** Nothing can download faster than your internet plan, and some servers limit the speed of each user. On large files TDM reaches the full line speed. Small files spend a moment connecting before the data starts flowing.
+
+**Can it download videos from streaming sites?** It can download videos that have a direct file link. Videos protected by DRM, or streamed in encrypted pieces, aren't supported.
+
+**I uninstalled TDM. Are my files gone?** No. Downloaded files stay in your folders. Uninstalling removes only the program.
 
 ---
 
-## Developer guide
+## For developers
+
+### Run from source
+
+Requires Python 3.12+.
+
+```sh
+python -m venv .venv
+.venv\Scripts\activate            # Windows   (source .venv/bin/activate elsewhere)
+pip install -e ".[dev]"
+tdm                                # or: python -m tdm
+```
+
+Only one TDM runs at a time: starting it again brings the open window to the front. A copy run from source never installs updates; it only reports that one is available.
+
+### Command line
+
+```sh
+tdm get <url> [-c 16] [-o folder] [-n name] [-l 500] [-H "Cookie: a=b"] [--sha256 HEX] [--restart]
+tdm add <url>                       # send to the running app
+tdm install-host --chrome-id <id>   # register the native messaging host for an extension ID
+tdm uninstall-host
+```
+
+`tdm get` shows a progress bar. Press **Ctrl+C** to pause; run the same command again to resume.
+
+### Browser extension from source
+
+`python tools/make_icons.py` then `python tools/build_extension.py` builds `extension/dist/chrome` and `extension/dist/firefox`. To let the browser start TDM through native messaging, register the host with the extension's ID: `tdm install-host --chrome-id <id>`. Without the host, the extension talks to the running app through its local port.
+
+### Data folder
+
+The data folder is `%APPDATA%\TDM` on Windows, `~/Library/Application Support/TDM` on macOS and `~/.local/share/tdm` on Linux. Set `TDM_HOME` to use another folder. **Options → Updates** can change the update repository and hold an access token for a private one (kept in the keyring).
 
 ### Layout
 
@@ -150,6 +192,11 @@ git push origin v1.1.0
 ```
 
 The workflow writes the tag's version into the code (`tools/set_version.py`), runs the tests, builds the installer and the browser extension zips, and creates the GitHub Release with `TDM-Setup-1.1.0.exe` and `SHA256SUMS.txt` attached. Installed copies then update themselves. It uses the built-in `GITHUB_TOKEN`; add the repository secrets `SIGN_PFX_BASE64` (a base64-encoded code-signing .pfx) and `SIGN_PFX_PASSWORD` to sign the builds. Tags with a suffix such as `v1.2.0-beta.1` become pre-releases, which the app skips.
+
+### Design documents
+
+- [docs/DESIGN.md](docs/DESIGN.md): every window and how it behaves
+- [docs/PLAN.md](docs/PLAN.md): architecture, engine design, phases
 
 ### Not in this version
 
