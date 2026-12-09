@@ -1,45 +1,80 @@
-<p align="center">
-  <img src="docs/showcase.png" alt="TDM - Download Manager: the main window with a download in progress" width="100%">
-</p>
+<div align="center">
 
-<h1 align="center">TDM — Download Manager</h1>
+# TDM — Download Manager
 
-<p align="center">
-  <b>Fast · Simple · Powerful</b><br>
-  A free download manager for Windows that splits every file into parts and downloads them at the same time.
-</p>
+**Fast · Simple · Powerful**
 
-<p align="center">
-  <a href="https://github.com/hassnalahham/tdm/releases/latest"><b>⬇ Download the latest version</b></a>
-</p>
+A free download manager for Windows that splits every file into parts and downloads them at the same time.
+Pause whenever you like, pick up where you left off, and let the scheduler download overnight.
+
+[![Download the latest version](https://img.shields.io/github/v/release/hassnalahham/tdm?label=Download&style=for-the-badge&color=0E8A7E)](https://github.com/hassnalahham/tdm/releases/latest)
+
+![TDM showing the main window with the categories panel and a download in progress](docs/showcase.png)
+
+</div>
 
 ---
 
-## Why TDM?
+## What you can do
 
-- **⚡ High-speed downloads.** TDM opens up to 32 connections per file and keeps all of them busy until the end, so it gets your connection's full speed even from slow servers.
-- **⏸ Pause and resume anytime.** Stop a download and carry on later, even after closing TDM, a crash or a restart. Nothing already downloaded is lost.
-- **🗂 Organized files.** Downloads are sorted into Compressed, Documents, Music, Programs and Video, each with its own folder.
-- **⏰ Scheduled downloads.** Queues download files one after another. The scheduler can start them at night and shut down the computer when they finish.
-- **🌐 Browser integration.** An extension for Chrome, Edge, Opera, Brave and Firefox sends your downloads to TDM, including ones that need you to be logged in.
-- **🔄 Automatic updates.** New versions download and install themselves.
+### Download faster
+- Up to **32 connections per file**, all kept busy until the very end, so you get your connection's full speed.
+- When a connection finishes its part, it takes over half of the largest part still left.
+- A server that only allows a single connection still works; TDM just downloads with one.
+- Limit the speed of all downloads, or of a single one, when you need bandwidth for something else.
+
+### Pause and resume anytime
+- **Pause** a download and **Resume** it later, even after closing TDM, a crash or restarting the computer.
+- Nothing already downloaded is lost or downloaded twice.
+- If a download link expires, give TDM the new link and it continues from where it stopped.
+
+### Keep your files organized
+- Downloads are sorted into **Compressed, Documents, Music, Programs and Video**, each with its own folder.
+- Filter the list by **Unfinished** or **Finished**, and search by name.
+- Add your own categories with their own file types and folders.
+
+### Schedule downloads
+- **Queues** download files one after another, or several at a time.
+- The **scheduler** starts and stops a queue at set times on the days you choose.
+- When a queue finishes, TDM can exit or shut down, sleep or hibernate the computer, with 30 seconds to cancel.
+
+### Works with your browser
+- An extension for **Chrome, Edge, Opera, Brave and Firefox** sends downloads to TDM, including ones that need you to be logged in.
+- Right-click a link for **Download with TDM**, or a page for **Download all links with TDM**.
+- Hold **Alt** while clicking to let the browser download a file instead.
+- TDM also notices download links you copy and offers to download them.
+
+### Made to feel at home
+- Light and dark themes.
+- Sits in the tray and shows overall progress on its icon.
+- **Updates itself.** When a new version is published, TDM downloads it and installs it once nothing is downloading.
+
+---
 
 ## Download and install
 
-1. Go to the [latest release](https://github.com/hassnalahham/tdm/releases/latest) and download **`TDM-Setup-<version>.exe`**.
-2. Run it. Windows may show **"Windows protected your PC"**, because the installer isn't signed yet. Click **More info**, then **Run anyway**.
-3. Choose whether to add a desktop shortcut and to start TDM with Windows, then click **Install**.
+All versions are published on the **[Releases page](https://github.com/hassnalahham/tdm/releases/latest)**.
 
-TDM runs on Windows 10 and 11. By default it installs for your user only, so it doesn't need administrator rights.
+### Windows
 
-### Add the browser extension (optional)
+1. Open the [latest release](https://github.com/hassnalahham/tdm/releases/latest).
+2. Scroll down to **Assets** and download **`TDM-Setup-<version>.exe`**.
+   You don't need `SHA256SUMS.txt`; the app uses it to check updates. The `.zip` files are the browser extension (see below).
+3. Run the file you downloaded. If Windows SmartScreen shows "Windows protected your PC", choose **More info**, then **Run anyway**. TDM is new and not yet widely known to Microsoft.
+4. Choose whether to add a desktop shortcut and to start TDM with Windows, then click **Install**. By default TDM installs for your user account only, so you don't need administrator rights. You'll find it in the Start menu.
 
-The same release page has the extension: **`tdm-chrome.zip`** for Chrome, Edge, Opera and Brave, and **`tdm-firefox.zip`** for Firefox.
+**Updates:** TDM checks for a new version shortly after it starts and every few hours. A new version downloads in the background and installs as soon as nothing is downloading; TDM then restarts and unfinished downloads carry on. You can also check any time from **Help › Check for updates**, or turn automatic updates off in **Options › Updates**.
+
+### Browser extension (optional)
+
+From the same release, download **`tdm-chrome.zip`** for Chrome, Edge, Opera and Brave, or **`tdm-firefox.zip`** for Firefox.
 
 - **Chrome / Edge / Opera / Brave:** unzip `tdm-chrome.zip` into a folder you'll keep. Open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, click **Load unpacked** and pick that folder.
 - **Firefox:** open `about:debugging`, click **This Firefox**, then **Load Temporary Add-on**, and pick `manifest.json` inside the unzipped `tdm-firefox.zip`. Firefox removes temporary add-ons when it closes.
 
 The extension works whenever TDM is running.
+
+---
 
 ## How to use TDM
 
@@ -68,10 +103,6 @@ Turn on **Speed limiter** from the tray icon menu, or from the progress window o
 
 Some sites give download links that stop working after a while. If that happens, the download shows **Link expired**. Right-click it, choose **Refresh download address**, then click the download link on the website again. TDM picks up the new link and continues from where it stopped.
 
-### Updates
-
-TDM checks for a new version when it starts and every few hours. When one is available, it downloads it in the background and installs it as soon as nothing is downloading. TDM restarts by itself and unfinished downloads carry on. To check now, use **Help → Check for updates**. To turn automatic updates off, go to **Options → Updates**.
-
 ### Keyboard shortcuts
 
 | Key | Action | Key | Action |
@@ -91,6 +122,8 @@ TDM checks for a new version when it starts and every few hours. When one is ava
 | Unfinished downloads | `<file>.tdmpart` and `<file>.tdm` next to the file, or in the temporary folder set in Options |
 | Saved passwords (site logins, proxy) | Windows Credential Manager |
 
+---
+
 ## Questions
 
 **Is it free?** Yes, completely.
@@ -100,6 +133,16 @@ TDM checks for a new version when it starts and every few hours. When one is ava
 **Can it download videos from streaming sites?** It can download videos that have a direct file link. Videos protected by DRM, or streamed in encrypted pieces, aren't supported.
 
 **I uninstalled TDM. Are my files gone?** No. Downloaded files stay in your folders. Uninstalling removes only the program.
+
+---
+
+## Privacy
+
+TDM has no account, no ads and no tracking. It connects only to the sites you download from, and to GitHub to check for a newer version. Saved passwords stay in Windows Credential Manager on your computer.
+
+## Feedback
+
+Found a bug or have an idea? Please open an [issue](https://github.com/hassnalahham/tdm/issues).
 
 ---
 
