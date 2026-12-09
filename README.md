@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/TDM%20-%20Download%20Manager%20Showcase.png" alt="TDM - Download Manager: the main window with a download in progress" width="100%">
+  <img src="docs/showcase.png" alt="TDM - Download Manager: the main window with a download in progress" width="100%">
 </p>
 
 <h1 align="center">TDM — Download Manager</h1>
